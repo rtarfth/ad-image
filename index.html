@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Photo Ad Creator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .container-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            transition: transform 0.3s ease;
+        }
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 1.5rem;
+            border: 2px dashed #e5e7eb;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .file-upload-label:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #3b82f6;
+            width: 32px;
+            height: 32px;
+            -webkit-animation: spin 2s linear infinite;
+            animation: spin 2s linear infinite;
+        }
+        @-webkit-keyframes spin {
+            0% { -webkit-transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); }
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* CSS to handle aspect ratios dynamically with Tailwind-like classes */
+        .ratio-box-square {
+            padding-bottom: 100%; /* 1:1 Aspect Ratio */
+        }
+        .ratio-box-4x3 {
+            padding-bottom: 75%; /* 4:3 Aspect Ratio */
+        }
+        .ratio-box-16x9 {
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+        }
+        .ratio-box-9x16 {
+            padding-bottom: 177.77%; /* 9:16 Aspect Ratio */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- The container is now full width on small screens and has a max-width on large screens for better readability -->
+    <div class="container-card w-full max-w-7xl mx-auto">
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-2">AI Photo Ad Creator</h1>
+        <p class="text-center text-gray-500 mb-8">แปลงภาพสินค้าให้เป็นภาพโฆษณาสุดพรีเมียมด้วย AI</p>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+            <!-- Left Side: Inputs -->
+            <div class="flex flex-col space-y-4">
+                <!-- File Upload Section -->
+                <div>
+                    <label for="file-upload" class="file-upload-label">
+                        <span class="text-gray-400">เลือกภาพสินค้าของคุณ</span>
+                        <input id="file-upload" type="file" class="hidden" accept="image/*">
+                    </label>
+                </div>
+
+                <!-- Style Selection -->
+                <div>
+                    <label for="style-select" class="block text-gray-700 font-medium mb-2">เลือกสไตล์โฆษณา:</label>
+                    <select id="style-select" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="minimalist" selected>มินิมอล</option>
+                        <option value="luxury">หรูหราและพรีเมียม</option>
+                        <option value="natural">ธรรมชาติและสดใส</option>
+                        <option value="futuristic">ทันสมัยและล้ำยุค</option>
+                        <option value="vintage">วินเทจและย้อนยุค</option>
+                        <option value="cyberpunk">ไซเบอร์พังก์</option>
+                        <option value="watercolor">สีน้ำ</option>
+                        <option value="claymation">งานปั้นดินน้ำมัน</option>
+                    </select>
+                </div>
+
+                <!-- Aspect Ratio Selection -->
+                <div>
+                    <label for="ratio-select" class="block text-gray-700 font-medium mb-2">เลือกอัตราส่วนภาพ:</label>
+                    <select id="ratio-select" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="1:1" selected>1:1 (สี่เหลี่ยมจัตุรัส)</option>
+                        <option value="4:3">4:3 (แนวนอน)</option>
+                        <option value="16:9">16:9 (ไวด์สกรีน)</option>
+                        <option value="9:16">9:16 (แนวตั้ง)</option>
+                    </select>
+                </div>
+
+                <!-- Custom Description Input -->
+                <div>
+                    <label for="description-input" class="block text-gray-700 font-medium mb-2">เพิ่มคำอธิบาย (ไม่บังคับ):</label>
+                    <textarea id="description-input" rows="4" placeholder="เช่น 'วางสินค้าไว้บนโต๊ะไม้ในสวน' หรือ 'เพิ่มแสงไฟนีออนสีชมพู'" class="w-full p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+            </div>
+
+            <!-- Right Side: Image Previews -->
+            <div class="flex flex-col space-y-4">
+                <div class="flex-1">
+                    <h3 class="text-lg font-medium text-gray-700 mb-2">ภาพสินค้าของคุณ</h3>
+                    <div id="product-preview-container" class="bg-gray-200 rounded-lg w-full relative overflow-hidden border border-gray-300 ratio-box-square">
+                        <img id="product-image-preview" src="" alt="Product Preview" class="absolute inset-0 w-full h-full object-contain p-4 hidden">
+                        <span id="product-placeholder" class="absolute inset-0 flex items-center justify-center text-gray-400">ภาพจะแสดงที่นี่</span>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-lg font-medium text-gray-700 mb-2">ภาพโฆษณาที่สร้างโดย AI</h3>
+                    <div id="ad-preview-container" class="bg-gray-200 rounded-lg w-full relative overflow-hidden border border-gray-300 ratio-box-square">
+                        <img id="ad-image-output" src="" alt="Ad Output" class="absolute inset-0 w-full h-full object-contain p-4 hidden">
+                        <span id="ad-placeholder" class="absolute inset-0 flex items-center justify-center text-gray-400">ภาพโฆษณาจะแสดงที่นี่</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons & Status -->
+        <div class="flex flex-col items-center">
+            <button id="generate-btn" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-blue-700 transition duration-300 flex items-center space-x-2">
+                <span id="button-text">สร้างภาพโฆษณา</span>
+                <div id="loader" class="loader hidden"></div>
+            </button>
+            <a id="download-link" href="#" download="ai-ad.png" class="mt-4 text-blue-500 hover:text-blue-700 font-medium hidden">ดาวน์โหลดภาพ</a>
+            <div id="error-message" class="text-red-500 text-center mt-4 hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // Set up global variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+        const apiKey = "";
+
+        // API URL for gemini-2.5-flash-image-preview model (for image-to-image tasks)
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+
+        // DOM Elements
+        const fileInput = document.getElementById('file-upload');
+        const generateBtn = document.getElementById('generate-btn');
+        const productImagePreview = document.getElementById('product-image-preview');
+        const productPlaceholder = document.getElementById('product-placeholder');
+        const adImageOutput = document.getElementById('ad-image-output');
+        const adPlaceholder = document.getElementById('ad-placeholder');
+        const styleSelect = document.getElementById('style-select');
+        const ratioSelect = document.getElementById('ratio-select');
+        const descriptionInput = document.getElementById('description-input');
+        const loader = document.getElementById('loader');
+        const buttonText = document.getElementById('button-text');
+        const errorMessage = document.getElementById('error-message');
+        const downloadLink = document.getElementById('download-link');
+        const productPreviewContainer = document.getElementById('product-preview-container');
+        const adPreviewContainer = document.getElementById('ad-preview-container');
+
+        let uploadedImageBase64 = null;
+
+        // Function to show/hide loading state
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loader.classList.remove('hidden');
+                buttonText.textContent = 'กำลังสร้าง...';
+                generateBtn.disabled = true;
+                errorMessage.classList.add('hidden');
+                downloadLink.classList.add('hidden');
+            } else {
+                loader.classList.add('hidden');
+                buttonText.textContent = 'สร้างภาพโฆษณา';
+                generateBtn.disabled = false;
+            }
+        }
+
+        // Function to update the aspect ratio of the preview containers
+        function updateRatio(ratioValue) {
+            const classMap = {
+                '1:1': 'ratio-box-square',
+                '4:3': 'ratio-box-4x3',
+                '16:9': 'ratio-box-16x9',
+                '9:16': 'ratio-box-9x16',
+            };
+            const allRatios = Object.values(classMap);
+            
+            // Remove existing ratio classes
+            productPreviewContainer.classList.remove(...allRatios);
+            adPreviewContainer.classList.remove(...allRatios);
+            
+            // Add the new ratio class
+            const selectedClass = classMap[ratioValue];
+            if (selectedClass) {
+                productPreviewContainer.classList.add(selectedClass);
+                adPreviewContainer.classList.add(selectedClass);
+            }
+        }
+
+        // Handle aspect ratio selection change
+        ratioSelect.addEventListener('change', (event) => {
+            updateRatio(event.target.value);
+        });
+
+        // Handle file upload
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataURL = e.target.result;
+                    uploadedImageBase64 = dataURL.split(',')[1];
+                    productImagePreview.src = dataURL;
+                    productImagePreview.classList.remove('hidden');
+                    productPlaceholder.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Handle generate button click
+        generateBtn.addEventListener('click', async () => {
+            if (!uploadedImageBase64) {
+                errorMessage.textContent = 'กรุณาอัปโหลดภาพสินค้าก่อน';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            setLoading(true);
+            adImageOutput.classList.add('hidden');
+            adPlaceholder.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+
+            const selectedStyle = styleSelect.value;
+            const selectedRatio = ratioSelect.value;
+            const customDescription = descriptionInput.value.trim();
+            let basePrompt = "";
+
+            // Use switch case to create prompts based on user's style selection
+            switch(selectedStyle) {
+                case "minimalist":
+                    basePrompt = "Create a minimalist and clean advertisement image for the product. Use a bright, simple background. Focus on the product with a sophisticated and elegant feel.";
+                    break;
+                case "luxury":
+                    basePrompt = "Generate a luxurious and premium advertisement image for the product. Use rich colors, dramatic lighting, and high-end textures. The environment should suggest opulence and quality.";
+                    break;
+                case "natural":
+                    basePrompt = "Create a vibrant and fresh advertisement image for the product. The style should be natural, with elements like plants, sunlight, or water. The colors should be soft and inviting.";
+                    break;
+                case "futuristic":
+                    basePrompt = "Generate a futuristic and modern advertisement image for the product. Use neon lights, geometric shapes, and a sleek, high-tech background.";
+                    break;
+                case "vintage":
+                    basePrompt = "Create a vintage and nostalgic advertisement image for the product. Use a warm color palette, soft focus, and elements from the past.";
+                    break;
+                case "cyberpunk":
+                    basePrompt = "Generate a cyberpunk-themed advertisement image. Use neon, glowing wires, futuristic cityscapes, and a dark, moody atmosphere.";
+                    break;
+                case "watercolor":
+                    basePrompt = "Create a beautiful watercolor painting of the product. Use soft, blended colors and a fluid, artistic style.";
+                    break;
+                case "claymation":
+                    basePrompt = "Generate an image of the product in a claymation style. The scene should look like it's made from colorful clay, with a soft, tactile feel.";
+                    break;
+                default:
+                    basePrompt = "Create a high-quality advertisement image for the product, with a professional and appealing background.";
+            }
+
+            // Combine base prompt with user's custom description and ratio hint
+            const finalPrompt = customDescription ? `${basePrompt} with ${selectedRatio} aspect ratio, ${customDescription}` : `${basePrompt} with ${selectedRatio} aspect ratio.`;
+
+            let retries = 0;
+            const maxRetries = 3;
+
+            // Function for exponential backoff retry logic
+            const fetchWithRetry = async (url, options) => {
+                while (true) {
+                    try {
+                        const response = await fetch(url, options);
+                        if (response.ok) {
+                            return response;
+                        }
+                        
+                        // Handle non-200 OK responses gracefully
+                        let errorDetails = `HTTP Error: ${response.status} ${response.statusText}`;
+                        try {
+                            const errorData = await response.json();
+                            errorDetails += ` - ${JSON.stringify(errorData)}`;
+                        } catch (e) {
+                            const errorText = await response.text();
+                            errorDetails += ` - Response body: ${errorText}`;
+                        }
+                        
+                        throw new Error(errorDetails);
+
+                    } catch (error) {
+                        retries++;
+                        if (retries > maxRetries) {
+                            throw error;
+                        }
+                        const delay = Math.pow(2, retries) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    }
+                }
+            };
+
+            try {
+                // The API call to gemini-2.5-flash-image-preview
+                const payload = {
+                    contents: [{
+                        parts: [
+                            { text: finalPrompt },
+                            { inlineData: { mimeType: "image/png", data: uploadedImageBase64 } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseModalities: ['TEXT', 'IMAGE']
+                    },
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+
+                if (base64Data) {
+                    const imageUrl = `data:image/png;base64,${base64Data}`;
+                    adImageOutput.src = imageUrl;
+                    adImageOutput.classList.remove('hidden');
+                    adPlaceholder.classList.add('hidden');
+                    downloadLink.href = imageUrl;
+                    downloadLink.classList.remove('hidden');
+                } else {
+                    throw new Error('ไม่พบข้อมูลภาพที่สร้างขึ้นจาก API');
+                }
+
+            } catch (error) {
+                console.error("Image generation failed:", error);
+                if (error.message.includes('401')) {
+                    errorMessage.textContent = 'การสร้างภาพล้มเหลว: โปรดตรวจสอบว่าคุณสามารถเข้าถึงบริการ AI นี้ได้ และลองใหม่อีกครั้ง';
+                } else {
+                    errorMessage.textContent = `เกิดข้อผิดพลาดในการสร้างภาพ: ${error.message}`;
+                }
+                errorMessage.classList.remove('hidden');
+            } finally {
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+</html>
